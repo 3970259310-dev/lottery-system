@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会议抽奖系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            color: #bbdefb;
+        }
+        
+        .round-info-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .round-info-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px 25px;
+            text-align: center;
+            min-width: 200px;
+            border: 1px solid rgba(255, 235, 59, 0.3);
+        }
+        
+        .round-info-title {
+            font-size: 1rem;
+            color: #bbdefb;
+            margin-bottom: 8px;
+        }
+        
+        .round-info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .lottery-panel {
+            flex: 2;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ffeb3b;
+            color: #ffeb3b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .round-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .round {
+            flex: 1;
+            text-align: center;
+            padding: 15px 10px;
+            margin: 0 5px;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .round.active {
+            background-color: #ff9800;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.5);
+        }
+        
+        .round.completed {
+            background-color: #4caf50;
+        }
+        
+        .round-number {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .round-prize {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .lottery-display {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+        
+        .winner-slot {
+            flex: 1;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px dashed rgba(255, 235, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .winner-slot.filled {
+            border: 2px solid #ffeb3b;
+            background-color: rgba(255, 235, 59, 0.1);
+        }
+        
+        .slot-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.9rem;
+            color: #bbdefb;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .slot-prize {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.9rem;
+            color: #ffeb3b;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .prize-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+        }
+        
+        .winner-number {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.7);
+            transition: all 0.3s ease;
+        }
+        
+        .lottery-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 16px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 180px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f57c00 0%, #e64a19 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #388e3c 0%, #1b5e20 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #f44336 0%, #c62828 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        .btn-reset:hover:not(:disabled) {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(244, 67, 54, 0.6);
+        }
+        
+        .btn:disabled {
+            background: #757575;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        .winners-list {
+            list-style-type: none;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 10px;
+            padding-right: 10px;
+        }
+        
+        .winners-list li {
+            padding: 18px;
+            margin-bottom: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 4px solid #ffeb3b;
+        }
+        
+        .winners-list li:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .winner-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .winner-number-badge {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+        }
+        
+        .winner-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .winner-id {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .winner-prize {
+            font-size: 1rem;
+            color: #bbdefb;
+            margin-top: 5px;
+        }
+        
+        .winner-round {
+            font-size: 0.9rem;
+            background-color: rgba(255, 235, 59, 0.2);
+            color: #ffeb3b;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .status-message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffeb3b;
+        }
+        
+        .empty-list {
+            text-align: center;
+            padding: 30px;
+            color: #90a4ae;
+            font-style: italic;
+        }
+        
+        .animated-number {
+            animation: pop 0.5s ease;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .drawing {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 1024px) {
+            .lottery-display {
+                flex-direction: column;
+            }
+            
+            .winner-slot {
+                height: 160px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .lottery-display {
+                flex-direction: column;
+            }
+            
+            .winner-slot {
+                height: 140px;
+            }
+            
+            .winner-number {
+                font-size: 3.5rem;
+            }
+            
+            .lottery-controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .round-indicator {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-gift"></i> 会议抽奖系统</h1>
+            <p class="subtitle">每轮抽3名观众，每人获得不同奖品：U盘、笔记本、笔记本</p>
+            <p class="subtitle">已中奖者将不会参与后续抽奖</p>
+            
+            <div class="round-info-container">
+                <div class="round-info-box">
+                    <div class="round-info-title">当前抽奖轮次</div>
+                    <div class="round-info-value" id="current-round">第1轮</div>
+                </div>
+                <div class="round-info-box">
+                    <div class="round-info-title">本轮已抽人数</div>
+                    <div class="round-info-value" id="current-round-winners">0/3</div>
+                </div>
+                <div class="round-info-box">
+                    <div class="round-info-title">剩余可抽人数</div>
+                    <div class="round-info-value" id="remaining-count-value">50</div>
+                </div>
+                <div class="round-info-box">
+                    <div class="round-info-title">已中奖总人数</div>
+                    <div class="round-info-value" id="winners-count">0</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="lottery-panel">
+                <h2 class="panel-title"><i class="fas fa-trophy"></i> 抽奖面板 - 第<span id="round-number">1</span>轮</h2>
+                
+                <div class="round-indicator">
+                    <div class="round active" id="round1">
+                        <div class="round-number">第1轮</div>
+                        <div class="round-prize">U盘 ×1 + 笔记本 ×2</div>
+                    </div>
+                    <div class="round" id="round2">
+                        <div class="round-number">第2轮</div>
+                        <div class="round-prize">U盘 ×1 + 笔记本 ×2</div>
+                    </div>
+                    <div class="round" id="round3">
+                        <div class="round-number">第3轮</div>
+                        <div class="round-prize">U盘 ×1 + 笔记本 ×2</div>
+                    </div>
+                </div>
+                
+                <div class="lottery-display">
+                    <div class="winner-slot" id="slot1">
+                        <div class="slot-label">第1名</div>
+                        <div class="slot-prize">U盘</div>
+                        <div class="prize-icon"><i class="fas fa-usb"></i></div>
+                        <div class="winner-number" id="winner1">--</div>
+                    </div>
+                    
+                    <div class="winner-slot" id="slot2">
+                        <div class="slot-label">第2名</div>
+                        <div class="slot-prize">笔记本</div>
+                        <div class="prize-icon"><i class="fas fa-laptop"></i></div>
+                        <div class="winner-number" id="winner2">--</div>
+                    </div>
+                    
+                    <div class="winner-slot" id="slot3">
+                        <div class="slot-label">第3名</div>
+                        <div class="slot-prize">笔记本</div>
+                        <div class="prize-icon"><i class="fas fa-laptop"></i></div>
+                        <div class="winner-number" id="winner3">--</div>
+                    </div>
+                </div>
+                
+                <div class="status-message" id="status-message">
+                    点击"开始抽奖"按钮抽取本轮3名幸运观众
+                </div>
+                
+                <div class="lottery-controls">
+                    <button class="btn btn-primary" id="draw-btn">
+                        <i class="fas fa-random"></i> 开始抽奖
+                    </button>
+                    <button class="btn btn-secondary" id="next-round-btn" disabled>
+                        <i class="fas fa-forward"></i> 下一轮抽奖
+                    </button>
+                    <button class="btn btn-reset" id="reset-btn">
+                        <i class="fas fa-redo"></i> 重置系统
+                    </button>
+                </div>
+            </div>
+            
+            <div class="results-panel">
+                <h2 class="panel-title"><i class="fas fa-list-ol"></i> 中奖名单</h2>
+                <ul class="winners-list" id="winners-list">
+                    <li class="empty-list">暂无中奖者，点击"开始抽奖"抽取幸运观众</li>
+                </ul>
+            </div>
+        </div>
+        
+        <footer>
+            <p>会议抽奖系统 &copy; 2023 | 参与者编号：01-50 | 总人数：50人 | 每轮抽取3名观众</p>
+            <p>奖品分配：每轮U盘1个 + 笔记本2个，共三轮，总计U盘3个 + 笔记本6个</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化数据
+            const totalParticipants = 50;
+            let participants = Array.from({length: totalParticipants}, (_, i) => 
+                (i + 1).toString().padStart(2, '0')
+            );
+            let winners = [];
+            let currentRound = 1;
+            let roundWinners = [null, null, null]; // 当前轮次的三名中奖者
+            let isDrawing = false;
+            let drawInterval = null;
+            
+            // 奖品配置 - 每轮固定：U盘、笔记本、笔记本
+            const prizesPerRound = ["U盘", "笔记本", "笔记本"];
+            
+            // 奖品库存
+            let prizeInventory = {
+                "U盘": 3,
+                "笔记本": 6
+            };
+            
+            // DOM元素
+            const drawBtn = document.getElementById('draw-btn');
+            const nextRoundBtn = document.getElementById('next-round-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const winnersList = document.getElementById('winners-list');
+            const currentRoundText = document.getElementById('current-round');
+            const currentRoundWinners = document.getElementById('current-round-winners');
+            const remainingCountValue = document.getElementById('remaining-count-value');
+            const winnersCount = document.getElementById('winners-count');
+            const statusMessage = document.getElementById('status-message');
+            const roundNumber = document.getElementById('round-number');
+            const roundIndicators = [
+                document.getElementById('round1'),
+                document.getElementById('round2'),
+                document.getElementById('round3')
+            ];
+            
+            // 当前轮次的中奖者显示
+            const winnerSlots = [
+                { element: document.getElementById('winner1'), prize: "U盘", slot: document.getElementById('slot1') },
+                { element: document.getElementById('winner2'), prize: "笔记本", slot: document.getElementById('slot2') },
+                { element: document.getElementById('winner3'), prize: "笔记本", slot: document.getElementById('slot3') }
+            ];
+            
+            // 更新界面显示
+            function updateDisplay() {
+                // 更新当前轮次
+                currentRoundText.textContent = `第${currentRound}轮`;
+                roundNumber.textContent = currentRound;
+                
+                // 更新本轮已抽人数
+                const roundWinnerCount = roundWinners.filter(w => w !== null).length;
+                currentRoundWinners.textContent = `${roundWinnerCount}/3`;
+                
+                // 更新剩余人数
+                remainingCountValue.textContent = participants.length;
+                
+                // 更新已中奖人数
+                winnersCount.textContent = winners.length;
+                
+                // 更新轮次指示器
+                roundIndicators.forEach((indicator, index) => {
+                    indicator.classList.remove('active', 'completed');
+                    if (index + 1 === currentRound) {
+                        indicator.classList.add('active');
+                    } else if (index + 1 < currentRound) {
+                        indicator.classList.add('completed');
+                    }
+                });
+                
+                // 更新按钮状态
+                if (currentRound >= 3 && roundWinners.filter(w => w !== null).length === 3) {
+                    nextRoundBtn.disabled = true;
+                    nextRoundBtn.innerHTML = '<i class="fas fa-flag-checkered"></i> 抽奖结束';
+                    statusMessage.textContent = "所有抽奖已完成！";
+                } else if (roundWinners.filter(w => w !== null).length === 3) {
+                    nextRoundBtn.disabled = false;
+                    nextRoundBtn.innerHTML = '<i class="fas fa-forward"></i> 下一轮抽奖';
+                    statusMessage.textContent = "本轮抽奖完成！请点击'下一轮抽奖'继续";
+                } else if (isDrawing) {
+                    nextRoundBtn.disabled = true;
+                    statusMessage.textContent = "正在抽奖中，请稍候...";
+                } else {
+                    nextRoundBtn.disabled = true;
+                    const nextPrizeIndex = roundWinners.findIndex(w => w === null);
+                    if (nextPrizeIndex >= 0) {
+                        statusMessage.textContent = `点击"开始抽奖"按钮抽取${prizesPerRound[nextPrizeIndex]}获奖者`;
+                    } else {
+                        statusMessage.textContent = `本轮抽奖完成！奖品：${prizesPerRound.join('、')}`;
+                    }
+                }
+                
+                // 检查是否可以继续抽奖
+                const canDrawMore = participants.length > 0 && 
+                                   roundWinners.filter(w => w === null).length > 0 &&
+                                   prizeInventory["U盘"] + prizeInventory["笔记本"] > 0;
+                
+                if (!canDrawMore || (currentRound >= 3 && roundWinners.filter(w => w !== null).length === 3)) {
+                    drawBtn.disabled = true;
+                    drawBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i> 抽奖结束';
+                } else if (roundWinners.filter(w => w !== null).length === 3) {
+                    drawBtn.disabled = true;
+                    drawBtn.innerHTML = '<i class="fas fa-check-circle"></i> 本轮已抽完';
+                } else {
+                    drawBtn.disabled = false;
+                    drawBtn.innerHTML = '<i class="fas fa-random"></i> 开始抽奖';
+                }
+            }
+            
+            // 更新中奖名单
+            function updateWinnersList() {
+                winnersList.innerHTML = '';
+                
+                if (winners.length === 0) {
+                    const li = document.createElement('li');
+                    li.className = 'empty-list';
+                    li.textContent = '暂无中奖者，点击"开始抽奖"抽取幸运观众';
+                    winnersList.appendChild(li);
+                    return;
+                }
+                
+                // 按轮次和抽奖顺序排序，最新中奖的显示在前面
+                const sortedWinners = [...winners].sort((a, b) => b.round - a.round || b.order - a.order);
+                
+                sortedWinners.forEach(winner => {
+                    const li = document.createElement('li');
+                    
+                    li.innerHTML = `
+                        <div class="winner-info">
+                            <div class="winner-number-badge">${winner.number}</div>
+                            <div class="winner-details">
+                                <div class="winner-id">参与者 ${winner.number}</div>
+                                <div class="winner-prize">${winner.prize}（第${winner.round}轮 第${winner.order}名）</div>
+                            </div>
+                        </div>
+                        <div class="winner-round">第${winner.round}轮</div>
+                    `;
+                    
+                    winnersList.appendChild(li);
+                });
+            }
+            
+            // 更新当前轮次中奖显示
+            function updateRoundWinnersDisplay() {
+                winnerSlots.forEach((slot, index) => {
+                    if (roundWinners[index]) {
+                        slot.element.textContent = roundWinners[index];
+                        slot.element.classList.add('animated-number');
+                        slot.slot.classList.add('filled');
+                        
+                        // 移除动画类，以便下次添加
+                        setTimeout(() => {
+                            slot.element.classList.remove('animated-number');
+                        }, 500);
+                    } else {
+                        slot.element.textContent = '--';
+                        slot.slot.classList.remove('filled');
+                    }
+                });
+            }
+            
+            // 开始抽奖动画
+            function startDrawAnimation() {
+                if (isDrawing || roundWinners.filter(w => w !== null).length === 3) return;
+                
+                isDrawing = true;
+                drawBtn.disabled = true;
+                drawBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 抽奖中...';
+                
+                // 确定要抽取的中奖者索引（找到第一个空位）
+                const winnerIndex = roundWinners.findIndex(w => w === null);
+                if (winnerIndex === -1) return;
+                
+                // 检查对应奖品是否还有库存
+                const prizeType = winnerSlots[winnerIndex].prize;
+                if (prizeInventory[prizeType] <= 0) {
+                    // 如果该奖品已发完，跳过这个位置
+                    isDrawing = false;
+                    roundWinners[winnerIndex] = "奖品已发完";
+                    updateRoundWinnersDisplay();
+                    updateDisplay();
+                    
+                    // 尝试下一个位置
+                    setTimeout(() => {
+                        if (roundWinners.filter(w => w === null).length > 0) {
+                            startDrawAnimation();
+                        }
+                    }, 1000);
+                    return;
+                }
+                
+                let counter = 0;
+                const duration = 1500; // 动画持续时间(ms)
+                const interval = 80; // 切换间隔(ms)
+                
+                drawInterval = setInterval(() => {
+                    // 随机显示一个参与者编号
+                    const randomIndex = Math.floor(Math.random() * participants.length);
+                    winnerSlots[winnerIndex].element.textContent = participants[randomIndex];
+                    winnerSlots[winnerIndex].element.classList.add('drawing');
+                    
+                    counter++;
+                    
+                    // 动画持续时间结束后停止
+                    if (counter * interval >= duration) {
+                        stopDrawAnimation(winnerIndex);
+                    }
+                }, interval);
+            }
+            
+            // 停止抽奖动画并确定中奖者
+            function stopDrawAnimation(winnerIndex) {
+                clearInterval(drawInterval);
+                
+                // 随机选择一个参与者
+                const winnerIdx = Math.floor(Math.random() * participants.length);
+                const winnerNumber = participants[winnerIdx];
+                
+                // 记录中奖者
+                roundWinners[winnerIndex] = winnerNumber;
+                
+                // 获取奖品类型
+                const prizeType = winnerSlots[winnerIndex].prize;
+                
+                // 减少奖品库存
+                prizeInventory[prizeType]--;
+                
+                // 添加到总中奖名单
+                winners.push({
+                    number: winnerNumber,
+                    prize: prizeType,
+                    round: currentRound,
+                    order: winnerIndex + 1
+                });
+                
+                // 从参与者列表中移除
+                participants.splice(winnerIdx, 1);
+                
+                // 更新界面
+                updateRoundWinnersDisplay();
+                updateWinnersList();
+                updateDisplay();
+                
+                // 重置按钮状态
+                isDrawing = false;
+                winnerSlots[winnerIndex].element.classList.remove('drawing');
+                
+                // 如果还有空位且还有奖品，更新按钮状态
+                if (roundWinners.filter(w => w === null).length > 0 && 
+                    participants.length > 0 &&
+                    prizeInventory["U盘"] + prizeInventory["笔记本"] > 0) {
+                    
+                    drawBtn.disabled = false;
+                    drawBtn.innerHTML = '<i class="fas fa-random"></i> 继续抽奖';
+                    statusMessage.textContent = `继续抽取${winnerSlots[roundWinners.findIndex(w => w === null)].prize}获奖者`;
+                } else {
+                    drawBtn.disabled = true;
+                    drawBtn.innerHTML = '<i class="fas fa-check-circle"></i> 本轮已抽完';
+                    
+                    // 如果本轮已抽完，可以进入下一轮
+                    if (roundWinners.filter(w => w === null).length === 0) {
+                        if (currentRound < 3 && prizeInventory["U盘"] + prizeInventory["笔记本"] > 0) {
+                            nextRoundBtn.disabled = false;
+                        }
+                    }
+                }
+            }
+            
+            // 进入下一轮抽奖
+            function nextRound() {
+                if (currentRound >= 3) return;
+                
+                // 重置当前轮次中奖者
+                roundWinners = [null, null, null];
+                currentRound++;
+                
+                // 更新显示
+                updateRoundWinnersDisplay();
+                updateDisplay();
+                
+                // 重置抽奖按钮
+                drawBtn.disabled = false;
+                drawBtn.innerHTML = '<i class="fas fa-random"></i> 开始抽奖';
+                
+                statusMessage.textContent = `开始第${currentRound}轮抽奖！奖品：${prizesPerRound.join('、')}`;
+            }
+            
+            // 重置系统
+            function resetSystem() {
+                if (isDrawing) {
+                    clearInterval(drawInterval);
+                }
+                
+                if (winners.length > 0 && !confirm('确定要重置抽奖系统吗？这将清除所有中奖记录！')) {
+                    return;
+                }
+                
+                // 重置数据
+                participants = Array.from({length: totalParticipants}, (_, i) => 
+                    (i + 1).toString().padStart(2, '0')
+                );
+                winners = [];
+                currentRound = 1;
+                roundWinners = [null, null, null];
+                isDrawing = false;
+                
+                // 重置奖品库存
+                prizeInventory = {
+                    "U盘": 3,
+                    "笔记本": 6
+                };
+                
+                // 重置显示
+                updateRoundWinnersDisplay();
+                updateWinnersList();
+                updateDisplay();
+                
+                // 重置抽奖按钮
+                drawBtn.disabled = false;
+                drawBtn.innerHTML = '<i class="fas fa-random"></i> 开始抽奖';
+                
+                // 显示重置成功消息
+                statusMessage.textContent = "抽奖系统已重置，可以重新开始抽奖！";
+            }
+            
+            // 事件监听
+            drawBtn.addEventListener('click', function() {
+                if (!isDrawing && participants.length > 0 && roundWinners.filter(w => w === null).length > 0) {
+                    startDrawAnimation();
+                }
+            });
+            
+            nextRoundBtn.addEventListener('click', nextRound);
+            resetBtn.addEventListener('click', resetSystem);
+            
+            // 点击轮次指示器可以切换查看不同轮次的中奖者
+            roundIndicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', function() {
+                    if (index + 1 < currentRound) {
+                        // 查看已完成的轮次
+                        const roundWinnersList = winners.filter(w => w.round === index+1);
+                        if (roundWinnersList.length === 0) {
+                            alert(`第${index+1}轮暂无中奖者`);
+                        } else {
+                            const winnerDetails = roundWinnersList.map(w => `参与者 ${w.number} - ${w.prize} (第${w.order}名)`).join('\n');
+                            alert(`第${index+1}轮中奖者：\n${winnerDetails}`);
+                        }
+                    }
+                });
+            });
+            
+            // 初始显示
+            updateDisplay();
+            updateWinnersList();
+        });
+    </script>
+</body>
+</html>
